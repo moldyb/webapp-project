@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Lost & Found</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="bg-animation"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="meta_logo (1).png" alt="Logo" style="height: 32px; object-fit: contain;">
+        <span>Lost & Found</span>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Menu</div>
+        <a class="nav-item active" href="#" onclick="showSection('overview')"><span class="nav-icon"><i class="fa-solid fa-house"></i></span> Dashboard</a>
+        <a class="nav-item" href="#" onclick="showSection('report-lost')"><span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span> Report Lost</a>
+        <a class="nav-item" href="#" onclick="showSection('report-found')"><span class="nav-icon"><i class="fa-solid fa-box"></i></span> Report Found</a>
+        <a class="nav-item" href="#" onclick="showSection('browse')"><span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span> Browse Items</a>
+        <a class="nav-item" href="#" onclick="showSection('my-reports')"><span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> My Reports & Claims</a>
+        <a class="nav-item" href="#" onclick="showSection('qr-tags')" style="color: var(--accent-emerald);"><span class="nav-icon"><i class="fa-solid fa-qrcode"></i></span> Smart QR Tags</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Communication</div>
+        <a class="nav-item" href="#" onclick="showSection('notifications')"><span class="nav-icon"><i class="fa-solid fa-bell"></i></span> Notifications <span class="badge" id="notifBadge" style="display:none">0</span></a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">JS</div>
+          <div class="user-info"><div class="name" id="userName">John Smith</div><div class="role">Student</div></div>
+        </div>
+        <button class="logout-btn" onclick="logout()"><span><i class="fa-solid fa-arrow-right-from-bracket"></i></span> Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <button class="topbar-btn mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" style="position:fixed;top:16px;left:16px;z-index:20;">☰</button>
+
+      <!-- OVERVIEW -->
+      <div id="section-overview" class="section-page">
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2>Welcome back, <span id="greetName">Student</span>! </h2>
+            <p>Here's what's happening on campus today</p>
+          </div>
+          <div class="topbar-right">
+            <button class="topbar-btn" onclick="showSection('notifications')"><i class="fa-solid fa-bell"></i><span class="notif-dot" id="notifDot" style="display:none"></span></button>
+          </div>
+        </div>
+
+        <div class="welcome-banner fade-in">
+          <h2>Lost something? We can help!</h2>
+          <p>Report your lost item and our community will help you find it. You can also browse found items that might be yours.</p>
+        </div>
+
+        <div class="quick-actions" style="margin-bottom: 24px;">
+          <a class="action-card fade-in" href="#" onclick="showSection('report-lost')"><div class="action-icon" style="background:rgba(244,63,94,0.12);color:var(--accent-rose)"><i class="fa-solid fa-bullhorn"></i></div><div class="action-text"><h4>Report Lost Item</h4><p>Let the campus know what you've lost</p></div></a>
+          <a class="action-card fade-in-delay" href="#" onclick="showSection('report-found')"><div class="action-icon" style="background:rgba(16,185,129,0.12);color:var(--accent-emerald)"><i class="fa-solid fa-box"></i></div><div class="action-text"><h4>Report Found Item</h4><p>Help reunite a found item with its owner</p></div></a>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 16px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <h3 style="font-size: 18px; font-weight: 600;">Campus Feed</h3>
+            <div class="tab-bar" style="margin-bottom: 0; display: inline-flex;">
+              <button class="tab-btn active" onclick="switchFeed('lost', this)">Lost by Users</button>
+              <button class="tab-btn" onclick="switchFeed('found', this)">Found by Admin</button>
+            </div>
+          </div>
+          <div class="search-bar" style="width: 320px;">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" placeholder="Search items in dashboard...">
+          </div>
+        </div>
+
+
+
+        <div class="feed-grid fade-in-delay-3" id="lostFeed">
+          <!-- Populated by backend -->
+        </div>
+
+        <div class="feed-grid fade-in-delay-3" id="foundFeed" style="display: none;">
+          <!-- Populated by backend -->
+        </div>
+      </div>
+
+      <!-- REPORT LOST -->
+      <div id="section-report-lost" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Report Lost Item <i class="fa-solid fa-bullhorn"></i></h2><p>Provide details about the item you've lost</p></div></div>
+        <div class="panel fade-in" style="max-width:700px">
+          <form onsubmit="submitReport(event,'lost')">
+            <div class="form-group"><label>Item Name *</label><input id="lostName" class="form-input" placeholder="e.g., Blue Backpack" required></div>
+            <div class="content-grid" style="margin-bottom:0">
+              <div class="form-group"><label>Category *</label><select id="lostCategory" class="form-input" required><option value="">Select category</option><option>Electronics</option><option>Bags & Wallets</option><option>Keys</option><option>Clothing</option><option>Books & Stationery</option><option>ID & Cards</option><option>Accessories</option><option>Other</option></select></div>
+              <div class="form-group"><label>Date Lost *</label><input type="date" id="lostDate" class="form-input" required></div>
+            </div>
+            <div class="form-group"><label>Location Last Seen *</label><input id="lostLocation" class="form-input" placeholder="e.g., Library 2nd Floor, Table near window" required></div>
+            <div class="form-group"><label>Description *</label><textarea class="form-input" rows="4" id="lostDescription" placeholder="Color, brand, distinguishing features..." required style="resize:vertical"></textarea></div>
+            <div class="form-group"><label>Upload Photo</label><input type="file" class="form-input" id="lostImage" accept="image/*" style="padding:10px"></div>
+            <button type="submit" class="btn-primary">Submit Lost Report</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- REPORT FOUND -->
+      <div id="section-report-found" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Report Found Item <i class="fa-solid fa-box"></i></h2><p>Help reunite a found item with its owner</p></div></div>
+        <div class="panel fade-in" style="max-width:700px">
+          <form onsubmit="submitReport(event,'found')">
+            <div class="form-group"><label>Item Name *</label><input id="foundName" class="form-input" placeholder="e.g., Silver Watch" required></div>
+            <div class="content-grid" style="margin-bottom:0">
+              <div class="form-group"><label>Category *</label><select id="foundCategory" class="form-input" required><option value="">Select category</option><option>Electronics</option><option>Bags & Wallets</option><option>Keys</option><option>Clothing</option><option>Books & Stationery</option><option>ID & Cards</option><option>Accessories</option><option>Other</option></select></div>
+              <div class="form-group"><label>Date Found *</label><input type="date" id="foundDate" class="form-input" required></div>
+            </div>
+            <div class="form-group"><label>Location Found *</label><input id="foundLocation" class="form-input" placeholder="e.g., Gym locker room" required></div>
+            <div class="form-group"><label>Description *</label><textarea class="form-input" rows="4" id="foundDescription" placeholder="Color, brand, condition..." required style="resize:vertical"></textarea></div>
+            <div class="form-group"><label>Upload Photo</label><input type="file" id="foundImage" class="form-input" accept="image/*" style="padding:10px"></div>
+            <button type="submit" class="btn-primary">Submit Found Report</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- BROWSE ITEMS -->
+      <div id="section-browse" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Detailed Search <i class="fa-solid fa-magnifying-glass"></i></h2><p>Advanced search and filtering for all reported items</p></div>
+        </div>
+        
+        <div class="panel fade-in" style="margin-bottom: 24px;">
+          <div class="content-grid" style="margin-bottom: 16px;">
+            <div class="form-group" style="margin-bottom:0"><label>Search Keyword</label><div class="search-bar" style="width:100%"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input type="text" id="browseSearchInput" placeholder="Search item name, brand, location..." onkeyup="if(event.key==='Enter')applyBrowseFilters()"></div></div>
+            <div class="form-group" style="margin-bottom:0"><label>Category</label><select class="form-input" id="browseCategoryFilter"><option value="">All Categories</option><option>Electronics</option><option>Bags & Wallets</option><option>Keys</option><option>Clothing</option><option>Books & Stationery</option><option>ID & Cards</option><option>Accessories</option><option>Other</option></select></div>
+            <div class="form-group" style="margin-bottom:0"><label>Type</label><select class="form-input" id="browseTypeFilter"><option value="">All Types</option><option value="lost">Lost</option><option value="found">Found</option></select></div>
+            <div class="form-group" style="margin-bottom:0"><label>Date From</label><input type="date" class="form-input" id="browseDateFilter"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-primary" style="width:auto; padding: 10px 24px;" onclick="applyBrowseFilters()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            <button style="width:auto; padding: 10px 24px; border:1px solid var(--border-glass); background:var(--bg-glass); font-family:Inter,sans-serif; font-size:13px; cursor:pointer; color:var(--text-secondary);" onclick="clearBrowseFilters()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+          </div>
+        </div>
+        <div id="browseResultCount" style="font-size:13px;color:var(--text-muted);margin-bottom:12px;"></div>
+        <div class="content-grid" id="browseItemsContainer">
+          <!-- Populated by backend -->
+        </div>
+      </div>
+
+      <!-- MY REPORTS -->
+      <div id="section-my-reports" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>My Reports <i class="fa-solid fa-clipboard-list"></i></h2><p>Track the status of your submissions</p></div></div>
+        <div class="panel fade-in">
+          <div class="tab-bar"><button class="tab-btn active">All</button><button class="tab-btn">Lost</button><button class="tab-btn">Found</button></div>
+          <div class="item-list">
+            <!-- Populated by backend -->
+          </div>
+
+          <div class="panel-header" style="margin-top: 32px;"><h3>My Claims</h3></div>
+          <table class="data-table">
+            <thead><tr><th>Item Claimed</th><th>Type</th><th>Date Claimed</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <!-- Populated by backend -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- NOTIFICATIONS -->
+      <div id="section-notifications" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Notifications <i class="fa-solid fa-bell"></i></h2><p>Stay updated on your reports</p></div></div>
+        <div class="panel fade-in">
+          <div class="item-list" id="notificationsList">
+            <!-- Populated dynamically -->
+            <div class="activity-item" style="color: var(--text-muted); font-size: 14px;">No new notifications.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART QR TAGS -->
+      <div id="section-qr-tags" class="section-page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2>Smart QR Tags <i class="fa-solid fa-qrcode" style="color: var(--accent-emerald);"></i></h2>
+            <p>Generate privacy-first QR stickers to protect your belongings</p>
+          </div>
+        </div>
+
+        <!-- How it works banner -->
+        <div class="qr-how-it-works fade-in">
+          <div class="qr-how-header">
+            <i class="fa-solid fa-lightbulb"></i>
+            <h3>How Smart QR Tags Work</h3>
+          </div>
+          <div class="qr-steps-row">
+            <div class="qr-step">
+              <div class="qr-step-num">1</div>
+              <div class="qr-step-text">
+                <strong>Secure Your Item</strong>
+                <span>Name your item and generate a unique QR sticker</span>
+              </div>
+            </div>
+            <div class="qr-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="qr-step">
+              <div class="qr-step-num">2</div>
+              <div class="qr-step-text">
+                <strong>Attach the Sticker</strong>
+                <span>Print and stick the QR code on your belongings</span>
+              </div>
+            </div>
+            <div class="qr-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="qr-step">
+              <div class="qr-step-num">3</div>
+              <div class="qr-step-text">
+                <strong>Get Notified</strong>
+                <span>If found, the scanner can notify you instantly</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create new tag -->
+        <div class="content-grid" style="grid-template-columns: 1fr 1fr; align-items: start;">
+          <div class="panel fade-in-delay qr-create-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-plus" style="color: var(--accent-emerald);"></i> Secure a New Item</h3>
+            </div>
+            <form onsubmit="createQrTag(event)">
+              <div class="form-group">
+                <label>Item Name *</label>
+                <input class="form-input" id="qrItemName" placeholder="e.g., Scientific Calculator, Laptop, Water Bottle" required>
+              </div>
+              <div class="qr-suggested-items">
+                <span class="qr-suggestion" onclick="document.getElementById('qrItemName').value='Scientific Calculator'">📱 Calculator</span>
+                <span class="qr-suggestion" onclick="document.getElementById('qrItemName').value='Laptop'">💻 Laptop</span>
+                <span class="qr-suggestion" onclick="document.getElementById('qrItemName').value='Water Bottle'">🍶 Bottle</span>
+                <span class="qr-suggestion" onclick="document.getElementById('qrItemName').value='Backpack'">🎒 Backpack</span>
+                <span class="qr-suggestion" onclick="document.getElementById('qrItemName').value='Headphones'">🎧 Headphones</span>
+              </div>
+              <button type="submit" class="btn-primary" style="margin-top: 8px;">
+                <i class="fa-solid fa-qrcode"></i> Generate QR Tag
+              </button>
+            </form>
+          </div>
+
+          <!-- Tag stats -->
+          <div class="panel fade-in-delay-2 qr-stats-panel">
+            <div class="panel-header"><h3><i class="fa-solid fa-chart-pie" style="color: var(--accent-blue);"></i> Tag Overview</h3></div>
+            <div class="qr-stats-grid">
+              <div class="qr-stat-item">
+                <div class="qr-stat-value" id="qrStatActive">0</div>
+                <div class="qr-stat-label">Active Tags</div>
+                <div class="qr-stat-icon" style="background: rgba(16,185,129,0.1); color: var(--accent-emerald);"><i class="fa-solid fa-shield-halved"></i></div>
+              </div>
+              <div class="qr-stat-item">
+                <div class="qr-stat-value" id="qrStatFound">0</div>
+                <div class="qr-stat-label">Items Found</div>
+                <div class="qr-stat-icon" style="background: rgba(59,130,246,0.1); color: var(--accent-blue);"><i class="fa-solid fa-location-dot"></i></div>
+              </div>
+              <div class="qr-stat-item">
+                <div class="qr-stat-value" id="qrStatReturned">0</div>
+                <div class="qr-stat-label">Returned</div>
+                <div class="qr-stat-icon" style="background: rgba(139,92,246,0.1); color: var(--accent-purple);"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active tags list -->
+        <div class="panel fade-in-delay-3" style="margin-top: 24px;">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-tags" style="color: var(--accent-blue);"></i> My QR Tags</h3>
+            <span class="view-all" id="qrTagCount">0 tags</span>
+          </div>
+          <div class="qr-tags-grid" id="qrTagsGrid">
+            <div class="qr-empty-state">
+              <i class="fa-solid fa-qrcode"></i>
+              <h4>No QR Tags Yet</h4>
+              <p>Create your first Smart QR Tag to protect your belongings</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-overlay" id="itemModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 600;" id="modalTitle">Item Name</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalImageContainer"></div>
+        <div class="modal-info-grid">
+          <div class="info-item"><div class="label">Status</div><div class="value" id="modalStatus"></div></div>
+          <div class="info-item"><div class="label">Location</div><div class="value" id="modalLocation"></div></div>
+          <div class="info-item"><div class="label">Time</div><div class="value" id="modalTime"></div></div>
+          <div class="info-item"><div class="label">Posted By</div><div class="value" id="modalUser"></div></div>
+        </div>
+        <div class="info-item"><div class="label">Description & Appearance</div></div>
+        <div class="modal-desc" id="modalDesc"></div>
+      </div>
+      <div class="modal-footer" id="modalFooter" style="padding: 20px 24px; border-top: 1px solid var(--border-glass); text-align: right; display: none;">
+        <!-- Claim button injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM FORM MODAL -->
+  <div class="modal-overlay" id="claimModal" onclick="closeClaimModal(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 600;">Claim Ownership</h3>
+        <button class="modal-close" onclick="closeClaimModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px; font-size:14px; color:var(--text-secondary);">To claim this item, please provide proof of ownership. This will be reviewed by an Admin.</p>
+        <div class="form-group">
+          <label>Description of Item (Details only the owner would know)</label>
+          <textarea id="claimDescription" class="form-input" rows="3" placeholder="e.g. There is a small scratch on the bottom left corner..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Proof Upload (Optional Photo/Receipt)</label>
+          <input type="file" id="claimImage" class="form-input" style="padding: 10px;">
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitClaim()">Submit Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICKUP QR MODAL -->
+  <div class="modal-overlay" id="pickupQrModal" onclick="closePickupQr(event)">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 600;">Pickup Authorization QR</h3>
+        <button class="modal-close" onclick="closePickupQr()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px; font-size:14px; color:var(--text-secondary);">Show this QR code to the Admin Desk to retrieve your item.</p>
+        <div style="background: #fff; padding: 16px; display: inline-block; border: 1px solid var(--border-glass);">
+          <img id="pickupQrImage" src="" style="width: 250px; height: 250px; object-fit: contain;" alt="Pickup QR Code">
+        </div>
+        <h2 id="pickupQrText" style="margin-top: 16px; font-family: monospace; letter-spacing: 2px;"></h2>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Init
+    (function() {
+      const name = sessionStorage.getItem('userName') || 'Student';
+      const email = sessionStorage.getItem('userEmail') || 'student@university.edu';
+      document.getElementById('greetName').textContent = name.split(' ')[0];
+      document.getElementById('userName').textContent = name;
+      const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('userAvatar').textContent = initials || 'ST';
+      
+      loadFeeds();
+      loadMyReports();
+      loadNotifications();
+    })();
+
+    function showSection(id) {
+      document.querySelectorAll('.section-page').forEach(s => s.style.display = 'none');
+      document.getElementById('section-' + id).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const navItems = document.querySelectorAll('.nav-item');
+      const map = { 'overview':0,'report-lost':1,'report-found':2,'browse':3,'my-reports':4,'qr-tags':5,'notifications':6 };
+      if (map[id] !== undefined && navItems[map[id]]) navItems[map[id]].classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+      
+      // Load data for the section
+      if (id === 'qr-tags') loadQrTags();
+      if (id === 'notifications') loadNotifications();
+    }
+
+    async function submitReport(e, type) {
+      e.preventDefault();
+      const prefix = type === 'lost' ? 'lost' : 'found';
+
+      const name        = document.getElementById(prefix + 'Name').value.trim();
+      const category    = document.getElementById(prefix + 'Category').value;
+      const date        = document.getElementById(prefix + 'Date').value;
+      const location    = document.getElementById(prefix + 'Location').value.trim();
+      const description = document.getElementById(prefix + 'Description').value.trim();
+      const fileInput   = document.getElementById(prefix + 'Image');
+
+      if (!name || !category || !date || !location || !description) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('category', category);
+      formData.append('date', date);
+      formData.append('location', location);
+      formData.append('description', description);
+      formData.append('type', type);
+      if (fileInput && fileInput.files[0]) {
+        formData.append('image', fileInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/items', {
+          method: 'POST',
+          headers: {
+            'x-user-id': sessionStorage.getItem('userId')
+          },
+          body: formData
+        });
+        if (res.ok) {
+          if (type === 'found') {
+            alert('Your found item report has been submitted successfully! It will appear on the dashboard after admin approval.');
+          } else {
+            alert('Your lost item report has been submitted and is now visible on the dashboard.');
+          }
+          e.target.reset();
+          loadMyReports();
+          loadFeeds();
+          showSection('my-reports');
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          alert('Failed to submit report: ' + (errData.detail || res.statusText));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Cannot connect to the server. Make sure the backend is running.');
+      }
+    }
+
+    async function loadFeeds() {
+      try {
+        const [resLost, resFound, resAll] = await Promise.all([
+          fetch('http://127.0.0.1:8000/api/items?type=lost'),
+          fetch('http://127.0.0.1:8000/api/items?type=found'),
+          fetch('http://127.0.0.1:8000/api/items')
+        ]);
+        if (resLost.ok) {
+          const lost = await resLost.json();
+          renderFeed('lostFeed', lost);
+        }
+        if (resFound.ok) {
+          const found = await resFound.json();
+          renderFeed('foundFeed', found);
+        }
+        if (resAll.ok) {
+          const allItems = await resAll.json();
+          renderBrowse(allItems);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderBrowse(items) {
+      const container = document.getElementById('browseItemsContainer');
+      if (container) {
+        container.innerHTML = '';
+        items.forEach((item, index) => {
+          const delayCls = index % 3 === 0 ? 'fade-in' : (index % 3 === 1 ? 'fade-in-delay' : 'fade-in-delay-2');
+          const statusCls = item.status === 'pending' ? 'pending' : (item.status === 'returned' ? 'returned' : (item.type === 'lost' ? 'lost' : 'found'));
+          const thumb = item.image_url
+            ? `<div class="item-thumb" style="background:none;padding:0;"><img src="http://127.0.0.1:8000${item.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;"></div>`
+            : `<div class="item-thumb"><i class="fa-solid fa-box"></i></div>`;
+          container.innerHTML += `<div class="item-row ${delayCls}">${thumb}<div class="item-details"><div class="item-name">${item.name}</div><div class="item-meta">${item.location} · ${item.type} · ${item.date}</div></div><span class="item-status ${statusCls}">${item.status}</span></div>`;
+        });
+      }
+    }
+
+    function renderFeed(elementId, items) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+      items.forEach(item => {
+        const typeCls = item.type === 'lost' ? 'lost' : 'found';
+        const card = document.createElement('div');
+        card.className = 'feed-card';
+        card.onclick = () => {
+          window.currentItemId = item.id;
+          openModal(item.name, item.type, item.location, item.date, item.description, item.user_name, item.image_url || '');
+        };
+
+        const imgSection = item.image_url
+          ? `<div class="feed-card-img" style="background:var(--bg-secondary);"><img src="http://127.0.0.1:8000${item.image_url}" alt="${item.name}" style="width:100%; height:100%; object-fit:cover;"></div>`
+          : `<div class="feed-card-img" style="background: rgba(255,255,255,0.02); display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--text-muted);"><i class="fa-solid fa-box"></i></div>`;
+
+        card.innerHTML = `
+            ${imgSection}
+            <div class="feed-card-content">
+              <div class="feed-card-header">
+                <div class="feed-card-title">${item.name}</div>
+                <span class="item-status ${typeCls}">${item.type}</span>
+              </div>
+              <div class="feed-card-meta">
+                <span>📍 ${item.location}</span>
+                <span>•</span>
+                <span>🕒 ${item.date}</span>
+              </div>
+              <p class="feed-card-desc">${item.description}</p>
+              <div class="feed-card-footer">
+                <div class="user-sm"><div class="avatar">${item.user_name.substring(0,2).toUpperCase()}</div><div class="name">${item.user_name}</div></div>
+              </div>
+            </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    async function loadMyReports() {
+      try {
+        const userId = sessionStorage.getItem('userId');
+        const [resReports, resClaims] = await Promise.all([
+          fetch('http://127.0.0.1:8000/api/items/my', { headers: { 'x-user-id': userId } }),
+          fetch('http://127.0.0.1:8000/api/claims/my', { headers: { 'x-user-id': userId } })
+        ]);
+        
+        if (resReports.ok) {
+          const items = await resReports.json();
+          const list = document.querySelector('#section-my-reports .item-list');
+          list.innerHTML = '';
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            const thumb = item.image_url
+              ? `<div class="item-thumb" style="background:none;padding:0;"><img src="http://127.0.0.1:8000${item.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;"></div>`
+              : `<div class="item-thumb"><i class="fa-solid fa-box"></i></div>`;
+            row.innerHTML = `${thumb}<div class="item-details"><div class="item-name">${item.name}</div><div class="item-meta">Reported on ${item.date} · ${item.location}</div></div><span class="item-status ${item.status === 'pending' ? 'pending' : (item.status === 'returned' ? 'returned' : 'found')}">${item.status}</span>`;
+            list.appendChild(row);
+          });
+        }
+        
+        if (resClaims.ok) {
+          const claims = await resClaims.json();
+          const tbody = document.querySelector('#section-my-reports tbody');
+          tbody.innerHTML = '';
+          claims.forEach(c => {
+            const row = document.createElement('tr');
+            let actionBtn = `<button class="tbl-btn view" disabled>Awaiting Admin</button>`;
+            if (c.status === 'Ready for Pickup') {
+               actionBtn = `<button class="btn-primary" style="padding:6px 12px; font-size:12px; width:auto;" onclick="openPickupQr(${c.id})"><i class="fa-solid fa-qrcode"></i> View Pickup QR</button>`;
+            }
+            row.innerHTML = `<td><i class="fa-solid fa-box"></i> ${c.item_name}</td><td>${c.item_type}</td><td>${c.created_at.substring(0,10)}</td><td><span class="item-status ${c.status === 'pending' ? 'pending' : 'found'}">${c.status}</span></td><td>${actionBtn}</td>`;
+            tbody.appendChild(row);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function filterItems(query) { /* legacy placeholder */ }
+
+    async function applyBrowseFilters() {
+      const q = document.getElementById('browseSearchInput').value.trim();
+      const category = document.getElementById('browseCategoryFilter').value;
+      const type = document.getElementById('browseTypeFilter').value;
+      const dateFrom = document.getElementById('browseDateFilter').value;
+      const params = new URLSearchParams();
+      if (q) params.append('q', q);
+      if (category) params.append('category', category);
+      if (type) params.append('type', type);
+      if (dateFrom) params.append('date_from', dateFrom);
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/items/search?' + params.toString());
+        if (res.ok) {
+          const items = await res.json();
+          renderBrowse(items);
+          document.getElementById('browseResultCount').textContent = items.length + ' item' + (items.length !== 1 ? 's' : '') + ' found';
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function clearBrowseFilters() {
+      document.getElementById('browseSearchInput').value = '';
+      document.getElementById('browseCategoryFilter').value = '';
+      document.getElementById('browseTypeFilter').value = '';
+      document.getElementById('browseDateFilter').value = '';
+      document.getElementById('browseResultCount').textContent = '';
+      loadFeeds(); // reload default browse
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    function switchFeed(type, btn) {
+      document.getElementById('lostFeed').style.display = type === 'lost' ? 'grid' : 'none';
+      document.getElementById('foundFeed').style.display = type === 'found' ? 'grid' : 'none';
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openModal(title, status, location, time, desc, user, imgUrl) {
+      document.getElementById('modalTitle').textContent = title;
+      const statusClass = status.toLowerCase();
+      document.getElementById('modalStatus').innerHTML = `<span class="item-status ${statusClass}">${status}</span>`;
+      document.getElementById('modalLocation').textContent = location;
+      document.getElementById('modalTime').textContent = time;
+      document.getElementById('modalUser').textContent = user;
+      document.getElementById('modalDesc').textContent = desc;
+      
+      
+      const imgContainer = document.getElementById('modalImageContainer');
+      if (imgUrl) {
+        imgContainer.innerHTML = `<img src="http://127.0.0.1:8000${imgUrl}" class="modal-img" alt="Item Image">`;
+      } else {
+        imgContainer.innerHTML = `<div class="modal-img" style="background: rgba(255,255,255,0.02); font-size: 64px;"><i class="fa-solid fa-magnifying-glass"></i></div>`;
+      }
+      
+      const footer = document.getElementById('modalFooter');
+      // Only allow claiming found items — lost items cannot be claimed
+      if (status.toLowerCase() === 'found') {
+        footer.style.display = 'block';
+        footer.innerHTML = `<button class="btn-primary" onclick="openClaimForm()"><i class="fa-solid fa-hand-holding-hand"></i> Claim This Item</button>`;
+      } else if (status.toLowerCase() === 'lost') {
+        footer.style.display = 'block';
+        footer.innerHTML = `<div style="display:flex;align-items:center;gap:10px;justify-content:center;padding:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;">
+          <i class="fa-solid fa-circle-info" style="color:var(--accent-amber);font-size:16px;"></i>
+          <span style="font-size:13px;color:var(--text-secondary);">Lost items cannot be claimed. Only found items can be claimed for pickup.</span>
+        </div>`;
+      } else {
+        footer.style.display = 'none';
+      }
+      
+      document.getElementById('itemModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openClaimForm() {
+      document.getElementById('itemModal').classList.remove('active');
+      document.getElementById('claimModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeClaimModal(e) {
+      if (e && e.target !== document.getElementById('claimModal') && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('claimModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function submitClaim() {
+      const descInput = document.getElementById('claimDescription').value;
+      const fileInput = document.getElementById('claimImage');
+
+      if (!descInput) {
+        alert("Please provide a description");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('item_id', window.currentItemId);
+      formData.append('description', descInput);
+      if (fileInput && fileInput.files[0]) {
+        formData.append('image', fileInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/claims', {
+          method: 'POST',
+          headers: {
+            'x-user-id': sessionStorage.getItem('userId')
+          },
+          body: formData
+        });
+        if (res.ok) {
+          alert('Claim submitted successfully! An Admin will review your proof. Check "My Claims" for updates.');
+          closeClaimModal();
+          loadMyReports();
+          showSection('my-reports');
+        } else {
+          alert('Error submitting claim');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('itemModal') && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('itemModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function openPickupQr(claimId) {
+      try {
+        const userId = sessionStorage.getItem('userId');
+        const res = await fetch(`http://127.0.0.1:8000/api/claims/${claimId}/qr-data`, {
+          headers: { 'x-user-id': userId }
+        });
+        if (!res.ok) {
+          // Fallback to basic QR
+          const qrData = `CLAIM-${claimId}`;
+          document.getElementById('pickupQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrData)}`;
+          document.getElementById('pickupQrText').textContent = qrData;
+          document.getElementById('pickupQrModal').classList.add('active');
+          document.body.style.overflow = 'hidden';
+          return;
+        }
+        const data = await res.json();
+        
+        // Build QR data with item details and shelf number
+        const qrPayload = [
+          `PICKUP AUTHORIZATION`,
+          `Claim ID: CLAIM-${claimId}`,
+          `Item: ${data.item_name || 'N/A'}`,
+          `Category: ${data.item_category || 'N/A'}`,
+          `Location Found: ${data.item_location || 'N/A'}`,
+          `Shelf No: ${data.shelf_no || 'Not Assigned'}`,
+          `Claimant: ${data.claimant_name || 'N/A'}`,
+          `Date: ${data.item_date || 'N/A'}`
+        ].join('\n');
+        
+        document.getElementById('pickupQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrPayload)}`;
+        document.getElementById('pickupQrText').innerHTML = `
+          <div style="text-align:left;font-family:monospace;font-size:13px;line-height:1.8;background:var(--bg-glass);padding:16px;border-radius:8px;border:1px solid var(--border-glass);">
+            <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:var(--accent-blue);">CLAIM-${claimId}</div>
+            <div><span style="color:var(--text-muted);">Item:</span> ${data.item_name || 'N/A'}</div>
+            <div><span style="color:var(--text-muted);">Category:</span> ${data.item_category || 'N/A'}</div>
+            <div><span style="color:var(--text-muted);">Shelf No:</span> <strong style="color:var(--accent-emerald);">${data.shelf_no || 'Not Assigned'}</strong></div>
+            <div><span style="color:var(--text-muted);">Claimant:</span> ${data.claimant_name || 'N/A'}</div>
+          </div>`;
+        
+        document.getElementById('pickupQrModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      } catch (err) {
+        console.error(err);
+        // Fallback
+        document.getElementById('pickupQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=CLAIM-${claimId}`;
+        document.getElementById('pickupQrText').textContent = `CLAIM-${claimId}`;
+        document.getElementById('pickupQrModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closePickupQr(e) {
+      if (e && e.target !== document.getElementById('pickupQrModal') && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('pickupQrModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // =============================================
+    // SMART QR TAGS
+    // =============================================
+
+    async function createQrTag(e) {
+      e.preventDefault();
+      const itemName = document.getElementById('qrItemName').value.trim();
+      if (!itemName) return;
+      const userId = sessionStorage.getItem('userId');
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/qr-tags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-user-id': userId },
+          body: JSON.stringify({ item_name: itemName })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('qrItemName').value = '';
+          await loadQrTags();
+          openQrModal(data.tag_id, data.item_name);
+        } else {
+          alert('Failed to create QR Tag. Please try again.');
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    async function loadQrTags() {
+      const userId = sessionStorage.getItem('userId');
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/qr-tags/my', { headers: { 'x-user-id': userId } });
+        if (res.ok) {
+          const tags = await res.json();
+          renderQrTags(tags);
+          // Update stats
+          document.getElementById('qrStatActive').textContent  = tags.filter(t => t.status === 'active').length;
+          document.getElementById('qrStatFound').textContent   = tags.filter(t => t.status === 'found' || t.status === 'received').length;
+          document.getElementById('qrStatReturned').textContent = tags.filter(t => t.status === 'returned').length;
+          document.getElementById('qrTagCount').textContent    = tags.length + ' tag' + (tags.length !== 1 ? 's' : '');
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function renderQrTags(tags) {
+      const list = document.getElementById('qrTagsGrid');
+      if (!tags.length) {
+        list.innerHTML = `<div class="qr-empty-state"><i class="fa-solid fa-qrcode"></i><h4>No QR Tags Yet</h4><p>Create your first Smart QR Tag to protect your belongings</p></div>`;
+        return;
+      }
+      const baseUrl = window.location.origin;
+      list.innerHTML = '';
+      tags.forEach(tag => {
+        const foundUrl = `${baseUrl}/found.html?tag=${tag.tag_id}`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(foundUrl)}`;
+
+        const statusMap = {
+          active:   { cls: 'found',   label: 'Active',    icon: 'fa-shield-halved' },
+          found:    { cls: 'pending',  label: 'Found!',    icon: 'fa-location-dot' },
+          received: { cls: 'verifying',label: 'At Office', icon: 'fa-building-columns' },
+          returned: { cls: 'returned', label: 'Returned',  icon: 'fa-circle-check' },
+        };
+        const s = statusMap[tag.status] || { cls: 'pending', label: tag.status, icon: 'fa-circle' };
+
+        const finderMsg = tag.finder_message
+          ? `<div class="qr-tag-finder-msg"><i class="fa-solid fa-message"></i> <em>"${tag.finder_message}"</em></div>` : '';
+
+        const card = document.createElement('div');
+        card.className = 'qr-tag-card';
+        card.innerHTML = `
+          <div class="qr-tag-qr-col">
+            <div class="qr-tag-img-wrap" onclick="openQrModal('${tag.tag_id}', '${tag.item_name.replace(/'/g,"\\'")}')">
+              <img src="${qrImgUrl}" alt="QR Code" class="qr-tag-img">
+              <div class="qr-tag-img-overlay"><i class="fa-solid fa-expand"></i> View</div>
+            </div>
+          </div>
+          <div class="qr-tag-info">
+            <div class="qr-tag-item-name">${tag.item_name}</div>
+            <div class="qr-tag-meta">
+              <span class="item-status ${s.cls}"><i class="fa-solid ${s.icon}"></i> ${s.label}</span>
+              <span class="qr-tag-id-badge">TAG-${tag.tag_id}</span>
+            </div>
+            ${finderMsg}
+            <div class="qr-tag-date">Created ${tag.created_at.substring(0,10)}</div>
+          </div>
+          <div class="qr-tag-actions">
+            <button class="qr-action-btn qr-btn-view" onclick="openQrModal('${tag.tag_id}', '${tag.item_name.replace(/'/g,"\\'")}')">
+              <i class="fa-solid fa-qrcode"></i> View QR
+            </button>
+            <button class="qr-action-btn qr-btn-delete" onclick="deleteQrTag('${tag.tag_id}', this)">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    async function deleteQrTag(tagId, btn) {
+      if (!confirm('Delete this QR Tag? The sticker will no longer work.')) return;
+      btn.disabled = true;
+      const userId = sessionStorage.getItem('userId');
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/api/qr-tags/${tagId}`, {
+          method: 'DELETE',
+          headers: { 'x-user-id': userId }
+        });
+        if (res.ok) { loadQrTags(); }
+        else { btn.disabled = false; alert('Failed to delete tag.'); }
+      } catch (err) { btn.disabled = false; console.error(err); }
+    }
+
+    function openQrModal(tagId, itemName) {
+      const baseUrl = window.location.origin;
+      const foundUrl = `${baseUrl}/found.html?tag=${tagId}`;
+      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(foundUrl)}`;
+      document.getElementById('qrModalItemName').textContent = itemName;
+      document.getElementById('qrModalTagId').textContent    = 'TAG-' + tagId;
+      document.getElementById('qrModalImg').src              = qrImgUrl;
+      document.getElementById('qrModalLink').href            = foundUrl;
+      document.getElementById('qrModalLink').textContent     = foundUrl;
+      document.getElementById('qrModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      // Store for download
+      window._qrDownloadUrl = qrImgUrl;
+      window._qrItemName    = itemName;
+    }
+
+    function closeQrModal(e) {
+      if (e && e.target !== document.getElementById('qrModal') && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('qrModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function downloadQrCode() {
+      const link = document.createElement('a');
+      link.href     = window._qrDownloadUrl;
+      link.download = (window._qrItemName || 'qr-tag') + '.png';
+      link.target   = '_blank';
+      link.click();
+    }
+
+    // =============================================
+    // NOTIFICATIONS
+    // =============================================
+
+    async function loadNotifications() {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) return;
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/notifications', { headers: { 'x-user-id': userId } });
+        if (!res.ok) return;
+        const notifs = await res.json();
+        renderNotifications(notifs);
+        updateNotifBadge(notifs.filter(n => !n.is_read).length);
+      } catch (err) { console.error(err); }
+    }
+
+    function renderNotifications(notifs) {
+      const list = document.getElementById('notificationsList');
+      if (!notifs.length) {
+        list.innerHTML = `<div class="activity-item" style="color:var(--text-muted);font-size:14px;">No new notifications.</div>`;
+        return;
+      }
+      const iconMap = {
+        found: { icon: 'fa-location-dot', cls: 'emerald' },
+        received: { icon: 'fa-building-columns', cls: 'blue' },
+        returned: { icon: 'fa-circle-check', cls: 'blue' },
+        item_alert: { icon: 'fa-bullhorn', cls: 'amber' },
+        claim_approved: { icon: 'fa-qrcode', cls: 'emerald' },
+        handed_over: { icon: 'fa-gift', cls: 'emerald' }
+      };
+      list.innerHTML = '';
+      notifs.forEach(n => {
+        const ic = iconMap[n.type] || { icon: 'fa-bell', cls: 'amber' };
+        const div = document.createElement('div');
+        div.className = 'activity-item';
+        div.style.opacity = n.is_read ? '0.6' : '1';
+        div.innerHTML = `
+          <div class="activity-dot ${ic.cls}"></div>
+          <div class="activity-content" style="flex:1;">
+            <div class="activity-text">${n.message}</div>
+            <div class="activity-time">${n.created_at.substring(0,16).replace('T', ' at ')}</div>
+          </div>
+          ${!n.is_read ? `<button class="tbl-btn view" style="font-size:11px;padding:4px 10px;" onclick="markRead(${n.id}, this)">Mark Read</button>` : ''}`;
+        list.appendChild(div);
+      });
+    }
+
+    async function markRead(id, btn) {
+      const userId = sessionStorage.getItem('userId');
+      btn.disabled = true;
+      await fetch(`http://127.0.0.1:8000/api/notifications/${id}/read`, { method: 'POST', headers: { 'x-user-id': userId } });
+      loadNotifications();
+    }
+
+    function updateNotifBadge(count) {
+      const badge = document.getElementById('notifBadge');
+      const dot   = document.getElementById('notifDot');
+      if (count > 0) {
+        badge.textContent = count; badge.style.display = '';
+        if (dot) dot.style.display = '';
+      } else {
+        badge.style.display = 'none';
+        if (dot) dot.style.display = 'none';
+      }
+    }
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        this.closest('.filter-bar').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+    // Tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      if (!btn.hasAttribute('onclick')) {
+        btn.addEventListener('click', function() {
+          this.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+        });
+      }
+    });
+  </script>
+  <!-- QR TAG VIEWER MODAL -->
+  <div class="modal-overlay" id="qrModal" onclick="closeQrModal(event)">
+    <div class="modal-content" style="max-width: 420px; text-align: center;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 600;"><i class="fa-solid fa-qrcode" style="color:var(--accent-emerald);"></i> Smart QR Tag</h3>
+        <button class="modal-close" onclick="closeQrModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-modal-item-name" id="qrModalItemName">Item Name</div>
+        <div class="qr-modal-tag-id" id="qrModalTagId">TAG-XXXXXXXX</div>
+        <div class="qr-modal-qr-wrap">
+          <img id="qrModalImg" src="" alt="QR Code" class="qr-modal-qr-img">
+        </div>
+        <div class="qr-modal-instructions">
+          <i class="fa-solid fa-circle-info"></i>
+          Print and attach this QR code to your item. When scanned, the finder will be guided to notify you — <strong>without revealing your personal details.</strong>
+        </div>
+        <div class="qr-modal-url-row">
+          <span style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px;">Finder URL</span>
+          <a id="qrModalLink" href="#" target="_blank" class="qr-modal-url-link">—</a>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--border-glass); display:flex; gap:10px;">
+        <button class="btn-primary" onclick="downloadQrCode()" style="flex:1; margin-top:0; padding:12px; font-size:13px;">
+          <i class="fa-solid fa-download"></i> Download QR
+        </button>
+        <button onclick="window.print()" style="flex:1; padding:12px; border:1px solid var(--border-glass); background:var(--bg-glass); font-family:Inter,sans-serif; font-size:13px; font-weight:500; cursor:pointer;">
+          <i class="fa-solid fa-print"></i> Print
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

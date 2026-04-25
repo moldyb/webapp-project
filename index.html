@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Lost & Found System - A centralized platform for educational institutions to report, search, and manage lost and found items.">
+  <title>Lost & Found - Campus Recovery System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+  <div class="bg-animation">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="meta_logo (1).png" alt="Logo" style="height: 64px; object-fit: contain; margin-bottom: 12px;">
+        <h1>Lost & Found</h1>
+        <p>Campus Recovery System</p>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="role-selector" id="roleSelector">
+        <button class="role-btn active" data-role="user" id="roleUserBtn" onclick="selectRole('user')">
+          <span><i class="fa-solid fa-user"></i></span> Student
+        </button>
+        <button class="role-btn" data-role="admin" id="roleAdminBtn" onclick="selectRole('admin')">
+          <span><i class="fa-solid fa-shield"></i></span> Admin
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="auth-toggle active">
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="loginEmail">University Email</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-envelope"></i></span>
+              <input type="email" id="loginEmail" class="form-input" placeholder="yourname@university.edu" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <label for="loginPassword" style="margin-bottom: 0;">Password</label>
+              <a href="#" onclick="showForm('forgot')"
+                style="font-size: 12px; color: var(--accent-blue); text-decoration: none;">Forgot password?</a>
+            </div>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+              <button type="button" class="pass-toggle" onclick="togglePassword('loginPassword', this)"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+        </form>
+        <div class="form-footer">
+          Don't have an account? <a href="#" onclick="showForm('signup')">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" class="auth-toggle">
+        <form onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <label for="signupName">Full Name</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-user"></i></span>
+              <input type="text" id="signupName" class="form-input" placeholder="Enter your full name" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">University Email</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-envelope"></i></span>
+              <input type="email" id="signupEmail" class="form-input" placeholder="yourname@university.edu" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="signupPassword" class="form-input" placeholder="Create a password" required>
+              <button type="button" class="pass-toggle" onclick="togglePassword('signupPassword', this)"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signupConfirm">Confirm Password</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="signupConfirm" class="form-input" placeholder="Confirm your password" required>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="signupBtn">Create Account</button>
+        </form>
+        <div class="form-footer">
+          Already have an account? <a href="#" onclick="showForm('login')">Sign In</a>
+        </div>
+      </div>
+      <!-- Forgot Password Form -->
+      <div id="forgotForm" class="auth-toggle">
+        <form onsubmit="handleForgot(event)">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; margin-bottom: 8px;">Reset Password</h3>
+            <p style="font-size: 13px; color: var(--text-secondary);">Enter your email to receive a reset link.</p>
+          </div>
+          <div class="form-group">
+            <label for="forgotEmail">University Email</label>
+            <div class="input-icon-wrap">
+              <span class="icon"><i class="fa-solid fa-envelope"></i></span>
+              <input type="email" id="forgotEmail" class="form-input" placeholder="yourname@university.edu" required>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="forgotBtn">Send Reset Link</button>
+        </form>
+        <div class="form-footer">
+          Remembered your password? <a href="#" onclick="showForm('login')">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedRole = 'user';
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.role-btn[data-role="${role}"]`).classList.add('active');
+    }
+
+    function showForm(type) {
+      document.getElementById('loginForm').classList.toggle('active', type === 'login');
+      document.getElementById('signupForm').classList.toggle('active', type === 'signup');
+      document.getElementById('forgotForm').classList.toggle('active', type === 'forgot');
+    }
+
+    function handleForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value;
+      if (!email) return;
+      alert(`Password reset link has been sent to ${email}`);
+      showForm('login');
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = '<i class="fa-solid fa-eye-slash"></i>'; }
+      else { input.type = 'password'; btn.textContent = '<i class="fa-solid fa-eye"></i>'; }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return;
+      
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({email, password, role: selectedRole})
+        });
+        if (!res.ok) {
+          alert('Invalid credentials!');
+          return;
+        }
+        const data = await res.json();
+        sessionStorage.setItem('userId', data.id);
+        sessionStorage.setItem('userRole', data.role);
+        sessionStorage.setItem('userEmail', data.email);
+        sessionStorage.setItem('userName', data.name);
+        
+        if (data.role === 'admin') {
+          window.location.href = 'admin-dashboard.html';
+        } else {
+          window.location.href = 'user-dashboard.html';
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error logging in');
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const pass = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('signupConfirm').value;
+      if (pass !== confirm) { alert('Passwords do not match!'); return; }
+      
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/auth/signup', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({name, email, password: pass, role: selectedRole})
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert('Signup failed: ' + (errData.detail || 'Unknown error'));
+          return;
+        }
+        const data = await res.json();
+        sessionStorage.setItem('userId', data.id);
+        sessionStorage.setItem('userRole', data.role);
+        sessionStorage.setItem('userEmail', data.email);
+        sessionStorage.setItem('userName', data.name);
+        
+        if (data.role === 'admin') {
+          window.location.href = 'admin-dashboard.html';
+        } else {
+          window.location.href = 'user-dashboard.html';
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error signing up');
+      }
+    }
+  </script>
+</body>
+
+</html>

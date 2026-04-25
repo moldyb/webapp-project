@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Found - IUB Lost & Found</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      background: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .found-container {
+      width: 100%;
+      max-width: 520px;
+      animation: fadeUp 0.6s ease-out;
+    }
+
+    .found-card {
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.1);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .found-header {
+      background: var(--accent-blue);
+      padding: 32px 28px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .found-header .shield-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255,255,255,0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .found-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .found-header p {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .found-body {
+      padding: 28px;
+    }
+
+    .found-item-display {
+      text-align: center;
+      padding: 24px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 24px;
+    }
+
+    .found-item-display .item-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(59,130,246,0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: var(--accent-blue);
+      margin-bottom: 16px;
+    }
+
+    .found-item-display .item-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .found-item-display .item-name-large {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .found-item-display .tag-code {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: monospace;
+      letter-spacing: 1px;
+    }
+
+    .found-info-box {
+      padding: 16px;
+      background: rgba(59,130,246,0.06);
+      border: 1px solid rgba(59,130,246,0.15);
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .found-info-box i {
+      color: var(--accent-blue);
+      font-size: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .found-info-box p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .found-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .found-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--border-glass);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .found-action-btn:hover {
+      border-color: var(--accent-blue);
+      background: rgba(59,130,246,0.03);
+    }
+
+    .found-action-btn.selected {
+      border-color: var(--accent-blue);
+      background: rgba(59,130,246,0.06);
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.15);
+    }
+
+    .found-action-btn .action-icon-circle {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .found-action-btn .action-icon-circle.office {
+      background: rgba(16,185,129,0.12);
+      color: var(--accent-emerald);
+    }
+
+    .found-action-btn .action-icon-circle.msg {
+      background: rgba(59,130,246,0.12);
+      color: var(--accent-blue);
+    }
+
+    .found-action-btn .action-label h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--text-primary);
+    }
+
+    .found-action-btn .action-label p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .found-action-btn .radio-dot {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border-glass);
+      margin-left: auto;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .found-action-btn.selected .radio-dot {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue);
+    }
+
+    .found-action-btn.selected .radio-dot::after {
+      content: '✓';
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .found-message-area {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .found-message-area.visible {
+      display: block;
+      animation: fadeUp 0.3s ease-out;
+    }
+
+    .found-submit-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      background: var(--accent-blue);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .found-submit-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .found-submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Success state */
+    .found-success {
+      display: none;
+      text-align: center;
+      padding: 40px 28px;
+    }
+
+    .found-success.visible {
+      display: block;
+      animation: fadeUp 0.5s ease-out;
+    }
+
+    .found-success .check-circle {
+      width: 80px;
+      height: 80px;
+      background: rgba(16,185,129,0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: var(--accent-emerald);
+      margin-bottom: 20px;
+    }
+
+    .found-success h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .found-success p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    /* Error / Loading states */
+    .found-error {
+      display: none;
+      text-align: center;
+      padding: 40px 28px;
+    }
+
+    .found-error.visible {
+      display: block;
+    }
+
+    .found-error .error-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(244,63,94,0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: var(--accent-rose);
+      margin-bottom: 20px;
+    }
+
+    .found-loading {
+      display: none;
+      text-align: center;
+      padding: 60px 28px;
+    }
+
+    .found-loading.visible {
+      display: block;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border-glass);
+      border-top-color: var(--accent-blue);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .found-footer {
+      text-align: center;
+      padding: 20px 28px;
+      border-top: 1px solid var(--border-glass);
+      background: var(--bg-glass);
+    }
+
+    .found-footer p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .found-footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .already-reported-banner {
+      padding: 16px;
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.2);
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .already-reported-banner i {
+      color: var(--accent-amber);
+      font-size: 18px;
+    }
+
+    .already-reported-banner p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="found-container">
+    <div class="found-card">
+      <div class="found-header">
+        <div class="shield-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h1>You Found an Item!</h1>
+        <p>This item is registered with IUB Lost & Found</p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="found-loading visible" id="loadingState">
+        <div class="spinner"></div>
+        <p style="color: var(--text-muted); font-size: 14px;">Looking up this item...</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="found-error" id="errorState">
+        <div class="error-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+        <h2 style="font-size: 20px; margin-bottom: 8px;">Tag Not Found</h2>
+        <p style="font-size: 14px; color: var(--text-secondary);">This QR tag doesn't exist or has been deactivated. If you found an item, please bring it to the Admin Office.</p>
+      </div>
+
+      <!-- Main Body -->
+      <div class="found-body" id="mainBody" style="display:none;">
+        <div class="found-item-display">
+          <div class="item-icon"><i class="fa-solid fa-box-open"></i></div>
+          <div class="item-label">You Found</div>
+          <div class="item-name-large" id="foundItemName">—</div>
+          <div class="tag-code">TAG: <span id="foundTagCode">—</span></div>
+        </div>
+
+        <div class="already-reported-banner" id="alreadyBanner" style="display:none;">
+          <i class="fa-solid fa-circle-info"></i>
+          <p>This item has already been reported as found. The owner has been notified. Thank you!</p>
+        </div>
+
+        <div id="actionForm">
+          <div class="found-info-box">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>Please select one of the options below to help the owner recover their item. <strong>Your identity remains anonymous.</strong></p>
+          </div>
+
+          <div class="found-actions">
+            <button class="found-action-btn" id="btnAdminOffice" onclick="selectAction('admin_office')">
+              <div class="action-icon-circle office"><i class="fa-solid fa-building-columns"></i></div>
+              <div class="action-label">
+                <h4>Take to Admin Office</h4>
+                <p>I'm bringing this item to the campus admin desk</p>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+
+            <button class="found-action-btn" id="btnMessage" onclick="selectAction('message_only')">
+              <div class="action-icon-circle msg"><i class="fa-solid fa-message"></i></div>
+              <div class="action-label">
+                <h4>Leave a Message</h4>
+                <p>Tell the owner where you saw the item</p>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+          </div>
+
+          <div class="found-message-area" id="messageArea">
+            <div class="form-group">
+              <label>Your Message to the Owner</label>
+              <textarea class="form-input" id="finderMessage" rows="3" placeholder="e.g., I saw this item near the cafeteria entrance..." style="resize: vertical;"></textarea>
+            </div>
+          </div>
+
+          <button class="found-submit-btn" id="submitBtn" onclick="submitReport()" disabled>
+            <i class="fa-solid fa-paper-plane"></i> Notify the Owner
+          </button>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="found-success" id="successState">
+        <div class="check-circle"><i class="fa-solid fa-check"></i></div>
+        <h2>Thank You!</h2>
+        <p id="successMsg">The owner has been notified. You're helping make our campus a better place!</p>
+      </div>
+
+      <div class="found-footer">
+        <p>Powered by <a href="index.html">IUB Lost & Found</a> · Smart QR Tags</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedAction = null;
+    let currentTagId = null;
+
+    // Extract tag_id from URL
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      currentTagId = params.get('tag');
+      
+      if (!currentTagId) {
+        // Try path-based: /found.html?tag=XXXXX
+        const path = window.location.pathname;
+        const match = path.match(/\/found\/([A-Za-z0-9]+)/);
+        if (match) currentTagId = match[1];
+      }
+      
+      if (!currentTagId) {
+        showError();
+        return;
+      }
+      
+      lookupTag(currentTagId);
+    })();
+
+    async function lookupTag(tagId) {
+      try {
+        const res = await fetch(`/api/found/${tagId}`);
+        if (!res.ok) {
+          showError();
+          return;
+        }
+        const data = await res.json();
+        
+        document.getElementById('foundItemName').textContent = data.item_name;
+        document.getElementById('foundTagCode').textContent = data.tag_id;
+        
+        document.getElementById('loadingState').classList.remove('visible');
+        document.getElementById('mainBody').style.display = 'block';
+        
+        if (data.already_reported) {
+          document.getElementById('alreadyBanner').style.display = 'flex';
+          document.getElementById('actionForm').style.display = 'none';
+        }
+      } catch (err) {
+        console.error(err);
+        showError();
+      }
+    }
+
+    function showError() {
+      document.getElementById('loadingState').classList.remove('visible');
+      document.getElementById('errorState').classList.add('visible');
+    }
+
+    function selectAction(action) {
+      selectedAction = action;
+      document.querySelectorAll('.found-action-btn').forEach(b => b.classList.remove('selected'));
+      
+      if (action === 'admin_office') {
+        document.getElementById('btnAdminOffice').classList.add('selected');
+        document.getElementById('messageArea').classList.remove('visible');
+      } else {
+        document.getElementById('btnMessage').classList.add('selected');
+        document.getElementById('messageArea').classList.add('visible');
+      }
+      
+      document.getElementById('submitBtn').disabled = false;
+    }
+
+    async function submitReport() {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Notifying Owner...';
+      
+      const message = document.getElementById('finderMessage').value || '';
+      
+      try {
+        const res = await fetch(`/api/found/${currentTagId}/report`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ message, action: selectedAction })
+        });
+        
+        if (res.ok) {
+          document.getElementById('mainBody').style.display = 'none';
+          
+          if (selectedAction === 'admin_office') {
+            document.getElementById('successMsg').textContent = 
+              "The owner has been notified that their item is being brought to the Admin Office. The admin team is also expecting it. Thank you!";
+          } else {
+            document.getElementById('successMsg').textContent = 
+              "Your message has been sent to the owner. Thank you for being a good samaritan!";
+          }
+          
+          document.getElementById('successState').classList.add('visible');
+        } else {
+          alert('Something went wrong. Please try again.');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Notify the Owner';
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Network error. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Notify the Owner';
+      }
+    }
+  </script>
+</body>
+</html>

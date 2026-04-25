@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Lost & Found</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="bg-animation"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><img src="meta_logo (1).png" alt="Logo" style="height: 32px; object-fit: contain;"><span>L&F Admin</span></div>
+      <div class="nav-section">
+        <div class="nav-section-title">Dashboard</div>
+        <a class="nav-item active" href="#" onclick="showSection('overview')"><span class="nav-icon"><i class="fa-solid fa-house"></i></span> Overview</a>
+        <a class="nav-item" href="#" onclick="showSection('pending')"><span class="nav-icon"><i class="fa-solid fa-hourglass-half"></i></span> Pending Review <span class="badge" id="pendingBadge" style="display:none">0</span></a>
+        <a class="nav-item" href="#" onclick="showSection('all-items')"><span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> All Items</a>
+        <a class="nav-item" href="#" onclick="showSection('incoming')" style="color:var(--accent-emerald);"><span class="nav-icon"><i class="fa-solid fa-boxes-stacked"></i></span> Incoming Items <span class="badge" id="incomingBadge" style="display:none; background:var(--accent-emerald);">0</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Management</div>
+        <a class="nav-item" href="#" onclick="showSection('users')"><span class="nav-icon"><i class="fa-solid fa-users"></i></span> Users</a>
+        <a class="nav-item" href="#" onclick="showSection('reports')"><span class="nav-icon"><i class="fa-solid fa-chart-simple"></i></span> Reports</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar" id="adminAvatar" style="background:var(--gradient-cool)">AD</div>
+          <div class="user-info"><div class="name" id="adminName">Admin</div><div class="role">Administrator</div></div>
+        </div>
+        <button class="logout-btn" onclick="sessionStorage.clear();window.location.href='index.html'"><span><i class="fa-solid fa-arrow-right-from-bracket"></i></span> Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button class="topbar-btn mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" style="position:fixed;top:16px;left:16px;z-index:20;">☰</button>
+
+      <!-- OVERVIEW -->
+      <div id="section-overview" class="section-page">
+        <div class="topbar">
+          <div class="topbar-left"><h2>Admin Dashboard <i class="fa-solid fa-shield"></i></h2><p>Manage campus lost & found operations</p></div>
+          <div class="topbar-right">
+            <div class="search-bar"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input placeholder="Search..."></div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card fade-in"><div class="stat-icon blue"><i class="fa-solid fa-clipboard-list"></i></div><div class="stat-value" id="statTotalReports">0</div><div class="stat-label">Total Reports</div></div>
+          <div class="stat-card fade-in-delay"><div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-value" id="statPending">0</div><div class="stat-label">Pending Verification</div></div>
+          <div class="stat-card fade-in-delay-2"><div class="stat-icon emerald"><i class="fa-solid fa-check"></i></div><div class="stat-value" id="statReturned">0</div><div class="stat-label">Items Returned</div></div>
+          <div class="stat-card fade-in-delay-3"><div class="stat-icon rose"><i class="fa-solid fa-ban"></i></div><div class="stat-value" id="statRejected">0</div><div class="stat-label">Rejected Claims</div></div>
+        </div>
+        <div class="content-grid">
+          <div class="panel fade-in">
+            <div class="panel-header"><h3>Pending Approvals</h3><a class="view-all" href="#" onclick="showSection('pending')">View All</a></div>
+            <div class="item-list" id="overviewPendingList">
+              <div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Loading pending items...</div>
+            </div>
+          </div>
+          <div class="panel fade-in-delay">
+            <div class="panel-header"><h3>Recent Activity</h3></div>
+            <div class="item-list">
+              <div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">No recent activity.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENDING REVIEW — TWO DISTINCT ADMIN ACTIONS -->
+      <div id="section-pending" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Pending Review <i class="fa-solid fa-hourglass-half"></i></h2><p>Two-step admin workflow: approve found posts, then approve ownership claims</p></div></div>
+
+        <!-- ACTION 1: APPROVE FOUND POSTS -->
+        <div class="panel fade-in">
+          <div class="panel-header" style="border-bottom:1px solid var(--border-glass);padding-bottom:12px;">
+            <h3><i class="fa-solid fa-box" style="color:var(--accent-emerald);margin-right:6px;"></i> Step 1: Approve Found Posts</h3>
+            <span class="badge" id="foundPostsBadge" style="display:none;background:var(--accent-emerald);">0</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);padding:12px 0 8px;">Found items submitted by users. Assign a shelf number and approve to make them visible on the public dashboard.</p>
+          <table class="data-table">
+            <thead><tr><th>Image</th><th>Item</th><th>Reported By</th><th>Date</th><th>Shelf No</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="pendingItemsBody">
+              <!-- Populated by backend -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ACTION 2: APPROVE OWNERSHIP CLAIMS -->
+        <div class="panel fade-in-delay" style="margin-top:24px;">
+          <div class="panel-header" style="border-bottom:1px solid var(--border-glass);padding-bottom:12px;">
+            <h3><i class="fa-solid fa-hand-holding-hand" style="color:var(--accent-blue);margin-right:6px;"></i> Step 2: Approve Ownership Claims</h3>
+            <span class="badge" id="claimsBadge" style="display:none;">0</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);padding:12px 0 8px;">Users claiming found items. Review proof and approve to generate a Pickup QR code for the claimant.</p>
+          <table class="data-table">
+            <thead><tr><th>Item Claimed</th><th>Shelf No</th><th>Claimant</th><th>Proof Provided</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="pendingClaimsBody">
+              <!-- Populated by backend -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- ALL ITEMS -->
+      <div id="section-all-items" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>All Items <i class="fa-solid fa-clipboard-list"></i></h2><p>Complete inventory of lost & found items</p></div>
+          <div class="topbar-right"><div class="search-bar"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input placeholder="Search items..."></div></div>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-chip active">All</button><button class="filter-chip">Lost</button><button class="filter-chip">Found</button><button class="filter-chip">Pending</button><button class="filter-chip">Returned</button><button class="filter-chip">Archived</button>
+        </div>
+        <div class="panel fade-in">
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Type</th><th>Reporter</th><th>Location</th><th>Storage Bin</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <!-- Populated by backend -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="section-users" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Users <i class="fa-solid fa-users"></i></h2><p>Manage registered users</p></div></div>
+        <div class="panel fade-in">
+          <table class="data-table">
+            <thead><tr><th>User</th><th>Email</th><th>Reports</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody>
+              <!-- Populated by backend -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="section-reports" class="section-page" style="display:none">
+        <div class="topbar"><div class="topbar-left"><h2>Analytics & Reports <i class="fa-solid fa-chart-simple"></i></h2><p>Generate insights on lost & found operations</p></div></div>
+        <div class="stats-grid">
+          <div class="stat-card fade-in"><div class="stat-icon cyan"><i class="fa-solid fa-chart-simple"></i></div><div class="stat-value" id="analyticsRecoveryRate">—</div><div class="stat-label">Recovery Rate</div></div>
+          <div class="stat-card fade-in-delay"><div class="stat-icon emerald"><i class="fa-solid fa-stopwatch"></i></div><div class="stat-value" id="analyticsAvgTime">—</div><div class="stat-label">Avg Recovery Time</div></div>
+          <div class="stat-card fade-in-delay-2"><div class="stat-icon purple"><i class="fa-solid fa-box"></i></div><div class="stat-value" id="analyticsInStorage">—</div><div class="stat-label">Items in Storage</div></div>
+          <div class="stat-card fade-in-delay-3"><div class="stat-icon blue"><i class="fa-solid fa-hand-holding-heart"></i></div><div class="stat-value" id="analyticsTotalRecovered">—</div><div class="stat-label">Total Recovered</div></div>
+        </div>
+
+        <!-- HANDOVER LOG: Approved claims ready for handover -->
+        <div class="panel fade-in" style="margin-top: 24px;">
+          <div class="panel-header" style="border-bottom:1px solid var(--border-glass);padding-bottom:12px;">
+            <h3><i class="fa-solid fa-hand-holding-hand" style="color:var(--accent-emerald);margin-right:6px;"></i> Pending Handovers</h3>
+            <span class="badge" id="handoverBadge" style="display:none;background:var(--accent-emerald);">0</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);padding:12px 0 8px;">Approved claims ready for item collection. Click "Mark Handed Over" when the user picks up the item.</p>
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Shelf No</th><th>Claimant</th><th>Approved On</th><th>Actions</th></tr></thead>
+            <tbody id="handoverTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No pending handovers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- RED ZONE -->
+        <div class="panel fade-in-delay" style="margin-top: 24px;">
+          <div class="panel-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <h3 style="color: var(--accent-rose);"><i class="fa-solid fa-triangle-exclamation"></i> Red Zone: Expiring Inventory (> 90 Days)</h3>
+              <span class="badge" id="redzoneBadge" style="display:none;background:var(--accent-rose);">0</span>
+            </div>
+            <button class="btn-primary" style="width:auto; padding: 8px 16px; font-size:13px;" onclick="generateDonationManifest()" id="donationManifestBtn"><i class="fa-solid fa-file-csv"></i> Generate Donation Manifest</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);padding:4px 0 8px;">Found items held for over 90 days without being claimed. Generate a donation manifest to archive and export them as CSV.</p>
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Category</th><th>Shelf No</th><th>Found Date</th><th>Days Held</th><th>Reporter</th></tr></thead>
+            <tbody id="redzoneTableBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No items in the red zone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        </div>
+
+        <div id="section-incoming" class="section-page" style="display:none;">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Incoming Items</h1>
+              <p>Items being brought to the office via Smart QR Tags</p>
+            </div>
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-value" id="statIncomingActive">0</div>
+                <div class="stat-label">In Transit</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel fade-in">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-boxes-stacked"></i> Items En Route</h3>
+              <div class="search-bar">
+                <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input placeholder="Search by Tag ID or Item..." onkeyup="filterIncoming(this.value)">
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item / Tag ID</th>
+                  <th>Owner</th>
+                  <th>Finder Message</th>
+                  <th>Reported Time</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incomingItemsList">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ADMIN CLAIM REVIEW MODAL -->
+  <div class="modal-overlay" id="adminClaimModal" onclick="closeAdminClaimModal(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 600;">Review Ownership Claim</h3>
+        <button class="modal-close" onclick="closeAdminClaimModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-info-grid">
+          <div class="info-item"><div class="label">Item</div><div class="value" id="acItem"></div></div>
+          <div class="info-item"><div class="label">Shelf No</div><div class="value" id="acShelf" style="font-weight:700;color:var(--accent-emerald);"></div></div>
+          <div class="info-item"><div class="label">Claimant Email</div><div class="value" id="acEmail"></div></div>
+          <div class="info-item"><div class="label">Claimant Name</div><div class="value" id="acName"></div></div>
+        </div>
+        <div class="info-item" style="margin-top: 16px;"><div class="label">Claimant's Description (Proof)</div></div>
+        <div class="modal-desc" id="acDesc"></div>
+        <div class="info-item" style="margin-top: 16px;"><div class="label">Uploaded File / ID</div></div>
+        <div id="acImgContainer" style="margin-top: 8px;"></div>
+      </div>
+      <div class="modal-footer" style="padding: 20px 24px; border-top: 1px solid var(--border-glass); display:flex; gap:8px; justify-content:flex-end;">
+        <button class="tbl-btn reject" style="padding:10px 20px;" onclick="handleClaimAction(window._reviewClaimId, 'Rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+        <button class="btn-primary" style="width:auto;padding:10px 20px;" onclick="handleClaimAction(window._reviewClaimId, 'Ready for Pickup')"><i class="fa-solid fa-check"></i> Approve & Generate QR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const n = sessionStorage.getItem('userName') || 'Admin';
+      document.getElementById('adminName').textContent = n;
+      const i = n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('adminAvatar').textContent = i || 'AD';
+      loadAdminData();
+    })();
+    
+    async function loadAdminData() {
+      try {
+         const uid = sessionStorage.getItem('userId');
+         const [pendRes, usersRes, itemsRes, incomingRes, analyticsRes, redzoneRes] = await Promise.all([
+           fetch('http://127.0.0.1:8000/api/admin/pending', {headers: {'x-user-id': uid}}),
+           fetch('http://127.0.0.1:8000/api/admin/users', {headers: {'x-user-id': uid}}),
+           fetch('http://127.0.0.1:8000/api/items'),
+           fetch('http://127.0.0.1:8000/api/admin/incoming', {headers: {'x-user-id': uid}}),
+           fetch('http://127.0.0.1:8000/api/admin/analytics', {headers: {'x-user-id': uid}}),
+           fetch('http://127.0.0.1:8000/api/admin/redzone', {headers: {'x-user-id': uid}})
+         ]);
+         
+         if(pendRes.ok) {
+           const pend = await pendRes.json();
+           renderPending(pend.items, pend.claims);
+         }
+         
+         if(usersRes.ok) {
+           const users = await usersRes.json();
+           renderUsers(users);
+         }
+         
+         if(itemsRes.ok) {
+           const items = await itemsRes.json();
+           renderItems(items);
+         }
+
+         if(incomingRes.ok) {
+           const incoming = await incomingRes.json();
+           renderIncomingItems(incoming);
+         }
+
+         if(analyticsRes.ok) {
+           const analytics = await analyticsRes.json();
+           renderAnalytics(analytics);
+         }
+
+         if(redzoneRes.ok) {
+           const redzone = await redzoneRes.json();
+           renderRedZone(redzone);
+         }
+
+         // Also load approved claims for handover section
+         loadHandoverQueue();
+      } catch(err) { console.error(err); }
+    }
+
+    function renderPending(items, claims) {
+      // Only found items need admin approval (lost items are auto-approved)
+      const foundItems = items.filter(i => i.type === 'found');
+      const pendingCount = foundItems.length + claims.length;
+      const elPending = document.getElementById('statPending');
+      if (elPending) elPending.textContent = pendingCount;
+      const badge = document.getElementById('pendingBadge');
+      if (badge) {
+        if (pendingCount > 0) { badge.textContent = pendingCount; badge.style.display = ''; }
+        else { badge.style.display = 'none'; }
+      }
+
+      // Update section badges
+      const fpBadge = document.getElementById('foundPostsBadge');
+      if (fpBadge) {
+        if (foundItems.length > 0) { fpBadge.textContent = foundItems.length; fpBadge.style.display = ''; }
+        else { fpBadge.style.display = 'none'; }
+      }
+      const clBadge = document.getElementById('claimsBadge');
+      if (clBadge) {
+        if (claims.length > 0) { clBadge.textContent = claims.length; clBadge.style.display = ''; }
+        else { clBadge.style.display = 'none'; }
+      }
+
+      // Render overview pending list
+      const overviewList = document.getElementById('overviewPendingList');
+      if (overviewList) {
+        if (foundItems.length === 0 && claims.length === 0) {
+          overviewList.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">No pending items to review.</div>';
+        } else {
+          overviewList.innerHTML = '';
+          foundItems.slice(0, 3).forEach(item => {
+            const imgThumb = item.image_url
+              ? `<img src="http://127.0.0.1:8000${item.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--border-glass);">`
+              : `<div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--bg-glass);border-radius:6px;"><i class="fa-solid fa-box"></i></div>`;
+            overviewList.innerHTML += `
+              <div class="activity-item" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-glass);">
+                ${imgThumb}
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:14px;">${item.name}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Found · ${item.reporter_email} · ${item.date}</div>
+                </div>
+                <span class="item-status pending" style="font-size:11px;">Awaiting Approval</span>
+              </div>`;
+          });
+          claims.slice(0, 2).forEach(c => {
+            overviewList.innerHTML += `
+              <div class="activity-item" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-glass);">
+                <div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(59,130,246,0.1);border-radius:6px;color:var(--accent-blue);"><i class="fa-solid fa-hand-holding-hand"></i></div>
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:14px;">Claim: ${c.item_name}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">By ${c.claimant_name} · ${c.created_at.substring(0,10)}</div>
+                </div>
+                <span class="item-status pending" style="font-size:11px;">Claim Pending</span>
+              </div>`;
+          });
+        }
+      }
+
+      // Render pending found items table (Step 1)
+      const itemsBody = document.getElementById('pendingItemsBody');
+      if (itemsBody) {
+        itemsBody.innerHTML = '';
+        if (foundItems.length === 0) {
+          itemsBody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No pending found item reports.</td></tr>';
+        }
+        foundItems.forEach(item => {
+          const imgThumb = item.image_url
+            ? `<img src="http://127.0.0.1:8000${item.image_url}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border-glass);cursor:pointer;" onclick="window.open('http://127.0.0.1:8000${item.image_url}','_blank')" title="Click to view full image">`
+            : `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--bg-glass);border-radius:6px;color:var(--text-muted);"><i class="fa-solid fa-image"></i></div>`;
+          itemsBody.innerHTML += `<tr>
+            <td>${imgThumb}</td>
+            <td style="font-weight:600;">${item.name}<br><span style="font-size:11px;color:var(--text-muted);">${item.category} · ${item.location}</span></td>
+            <td>${item.reporter_email}</td>
+            <td>${item.date}</td>
+            <td><input type="text" id="shelf-${item.id}" class="form-input" style="width:100px;padding:6px 10px;font-size:13px;" placeholder="e.g. A-03" value="${item.shelf_no || ''}"></td>
+            <td><span class="item-status pending">Pending</span></td>
+            <td class="action-btns" style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="tbl-btn approve" onclick="approveFoundPost(${item.id})"><i class="fa-solid fa-check"></i> Approve & Post</button>
+              <button class="tbl-btn reject" onclick="handleItemAction(${item.id}, 'rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+              <button class="tbl-btn reject" onclick="deleteItem(${item.id})" title="Permanently delete this item"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+        });
+      }
+
+      // Render pending claims table (Step 2)
+      const claimsBody = document.getElementById('pendingClaimsBody');
+      if (claimsBody) {
+        claimsBody.innerHTML = '';
+        if (claims.length === 0) {
+          claimsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No pending ownership claims.</td></tr>';
+        }
+        claims.forEach(claim => {
+            const encodedClaim = encodeURIComponent(JSON.stringify(claim));
+            claimsBody.innerHTML += `<tr>
+            <td><i class="fa-solid fa-box"></i> ${claim.item_name}</td>
+            <td><strong style="color:var(--accent-emerald);">${claim.item_shelf_no || 'Not Set'}</strong></td>
+            <td>${claim.claimant_name}<br><span style="font-size:11px;color:var(--text-muted);">${claim.claimant_email}</span></td>
+            <td><a href="#" onclick="openClaimReview('${encodedClaim}')" style="color:var(--accent-blue); text-decoration:none;"><i class="fa-solid fa-file-image"></i> View Proof</a></td>
+            <td>${claim.created_at.substring(0,10)}</td>
+            <td class="action-btns" style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="tbl-btn approve" onclick="handleClaimAction(${claim.id}, 'Ready for Pickup')"><i class="fa-solid fa-check"></i> Approve</button>
+              <button class="tbl-btn reject" onclick="handleClaimAction(${claim.id}, 'Rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+            </td>
+          </tr>`;
+        });
+      }
+    }
+
+    function renderUsers(users) {
+      const usersBody = document.querySelector('#section-users tbody');
+      if (usersBody) {
+        usersBody.innerHTML = '';
+        users.forEach(u => {
+          usersBody.innerHTML += `<tr><td><i class="fa-solid fa-user"></i> ${u.name}</td><td>${u.email}</td><td>-</td><td>-</td><td><span class="item-status found">Active</span></td></tr>`;
+        });
+      }
+    }
+
+    function renderItems(items) {
+      const elTotal = document.getElementById('statTotalReports');
+      if (elTotal) elTotal.textContent = items.length;
+      
+      const elReturned = document.getElementById('statReturned');
+      if (elReturned) elReturned.textContent = items.filter(i => i.status === 'returned').length;
+
+      const elRejected = document.getElementById('statRejected');
+      if (elRejected) elRejected.textContent = items.filter(i => i.status === 'rejected').length;
+
+      const itemsBody = document.querySelector('#section-all-items tbody');
+      if (itemsBody) {
+        itemsBody.innerHTML = '';
+        if (items.length === 0) {
+          itemsBody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No items found.</td></tr>';
+        }
+        items.forEach(item => {
+          const statusClass = item.status === 'pending' ? 'pending' : (item.status === 'rejected' ? 'lost' : 'found');
+          const imgThumb = item.image_url
+            ? `<img src="http://127.0.0.1:8000${item.image_url}" style="width:36px;height:36px;object-fit:cover;border-radius:4px;border:1px solid var(--border-glass);vertical-align:middle;margin-right:8px;cursor:pointer;" onclick="window.open('${item.image_url}','_blank')" title="View image">`
+            : `<i class="fa-solid fa-box" style="margin-right:8px;color:var(--text-muted);"></i>`;
+          itemsBody.innerHTML += `<tr>
+            <td>${imgThumb} ${item.name}</td>
+            <td><span class="item-status ${item.type === 'lost' ? 'lost' : 'found'}">${item.type}</span></td>
+            <td>${item.user_email || '-'}</td>
+            <td>${item.location}</td>
+            <td>${item.shelf_no || '-'}</td>
+            <td>${item.date}</td>
+            <td><span class="item-status ${statusClass}">${item.status}</span></td>
+            <td class="action-btns" style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${item.image_url ? `<button class="tbl-btn view" onclick="window.open('${item.image_url}','_blank')" title="View image"><i class="fa-solid fa-image"></i></button>` : ''}
+              <button class="tbl-btn reject" onclick="deleteItem(${item.id})" title="Delete item"><i class="fa-solid fa-trash"></i> Delete</button>
+            </td>
+          </tr>`;
+        });
+      }
+    }
+
+    async function handleItemAction(id, status) {
+      try {
+        await fetch('http://127.0.0.1:8000/api/admin/items/' + id + '/status', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'x-user-id': sessionStorage.getItem('userId')},
+          body: JSON.stringify({status})
+        });
+        loadAdminData();
+      } catch (err) { console.error(err); }
+    }
+
+    async function approveFoundPost(itemId) {
+      const shelfInput = document.getElementById('shelf-' + itemId);
+      const shelfNo = shelfInput ? shelfInput.value.trim() : '';
+      if (!shelfNo) {
+        alert('Please enter a Shelf Number before approving. This is required for the pickup QR code.');
+        if (shelfInput) shelfInput.focus();
+        return;
+      }
+      try {
+        // Step 1: Assign shelf number
+        await fetch('http://127.0.0.1:8000/api/admin/items/' + itemId + '/shelf', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'x-user-id': sessionStorage.getItem('userId')},
+          body: JSON.stringify({ shelf_no: shelfNo })
+        });
+        // Step 2: Approve the item
+        await fetch('http://127.0.0.1:8000/api/admin/items/' + itemId + '/status', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'x-user-id': sessionStorage.getItem('userId')},
+          body: JSON.stringify({ status: 'approved' })
+        });
+        loadAdminData();
+      } catch (err) { console.error(err); }
+    }
+
+    async function handleClaimAction(id, status) {
+      try {
+        await fetch('http://127.0.0.1:8000/api/admin/claims/' + id + '/status', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'x-user-id': sessionStorage.getItem('userId')},
+          body: JSON.stringify({status})
+        });
+        loadAdminData();
+        closeAdminClaimModal();
+      } catch (err) { console.error(err); }
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Are you sure you want to permanently delete this item? This cannot be undone.')) return;
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/admin/items/' + id, {
+          method: 'DELETE',
+          headers: { 'x-user-id': sessionStorage.getItem('userId') }
+        });
+        if (res.ok) {
+          loadAdminData();
+        } else {
+          alert('Failed to delete item');
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function renderIncomingItems(items) {
+      const list = document.getElementById('incomingItemsList');
+      const badge = document.getElementById('incomingBadge');
+      const activeCount = items.filter(i => i.status === 'found').length;
+      
+      document.getElementById('statIncomingActive').textContent = activeCount;
+      if (badge) {
+        if (activeCount > 0) { badge.textContent = activeCount; badge.style.display = ''; }
+        else { badge.style.display = 'none'; }
+      }
+
+      if (!items.length) {
+        list.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">No incoming items reported via QR Tags.</td></tr>';
+        return;
+      }
+
+      list.innerHTML = '';
+      items.forEach(item => {
+        const row = document.createElement('tr');
+        const statusClass = item.status === 'found' ? 'pending' : (item.status === 'received' ? 'verifying' : 'found');
+        const statusLabel = item.status === 'found' ? 'In Transit' : (item.status === 'received' ? 'Received' : 'Returned');
+        
+        let actions = '';
+        if (item.status === 'found') {
+          actions = `<button class="tbl-btn approve" onclick="handleIncomingAction('${item.tag_id}', 'received')"><i class="fa-solid fa-check"></i> Mark Received</button>`;
+        } else if (item.status === 'received') {
+          actions = `<button class="tbl-btn approve" onclick="handleIncomingAction('${item.tag_id}', 'returned')"><i class="fa-solid fa-hand-holding-heart"></i> Handed to Owner</button>`;
+        } else {
+          actions = `<span style="color:var(--text-muted); font-size:12px;">No actions</span>`;
+        }
+
+        row.innerHTML = `
+          <td>
+            <div style="font-weight:600;">${item.item_name}</div>
+            <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">TAG-${item.tag_id}</div>
+          </td>
+          <td>${item.owner_name}</td>
+          <td><div style="max-width:200px; font-size:12px; font-style:italic;">"${item.finder_message || 'No message'}"</div></td>
+          <td>${item.reported_at.substring(0,16).replace('T', ' ')}</td>
+          <td><span class="item-status ${statusClass}">${statusLabel}</span></td>
+          <td class="action-btns">${actions}</td>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function handleIncomingAction(tagId, status) {
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/api/admin/incoming/${tagId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-user-id': sessionStorage.getItem('userId') },
+          body: JSON.stringify({ status })
+        });
+        if (res.ok) {
+          loadAdminData();
+        } else {
+          alert('Failed to update status');
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function filterIncoming(query) {
+      const rows = document.querySelectorAll('#incomingItemsList tr');
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+      });
+    }
+
+    // =============================================
+    // ANALYTICS
+    // =============================================
+    function renderAnalytics(data) {
+      const el = id => document.getElementById(id);
+      el('analyticsRecoveryRate').textContent = data.recovery_rate + '%';
+      if (data.avg_recovery_hours < 24) {
+        el('analyticsAvgTime').textContent = data.avg_recovery_hours + 'h';
+      } else {
+        el('analyticsAvgTime').textContent = Math.round(data.avg_recovery_hours / 24) + 'd';
+      }
+      el('analyticsInStorage').textContent = data.items_in_storage;
+      el('analyticsTotalRecovered').textContent = data.total_recovered;
+    }
+
+    // =============================================
+    // RED ZONE
+    // =============================================
+    function renderRedZone(items) {
+      const tbody = document.getElementById('redzoneTableBody');
+      const badge = document.getElementById('redzoneBadge');
+      const btn = document.getElementById('donationManifestBtn');
+
+      if (badge) {
+        if (items.length > 0) { badge.textContent = items.length; badge.style.display = ''; }
+        else { badge.style.display = 'none'; }
+      }
+      if (btn) btn.disabled = items.length === 0;
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">🎉 No items in the red zone — all items are within the 90-day window.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      items.forEach(item => {
+        const daysClass = item.days_held > 120 ? 'color:var(--accent-rose);font-weight:700;' : 'color:var(--accent-amber);font-weight:600;';
+        tbody.innerHTML += `<tr>
+          <td style="font-weight:600;">${item.name}</td>
+          <td>${item.category}</td>
+          <td>${item.shelf_no || '—'}</td>
+          <td>${item.date}</td>
+          <td style="${daysClass}">${item.days_held} days</td>
+          <td>${item.user_name || '—'}</td>
+        </tr>`;
+      });
+    }
+
+    async function generateDonationManifest() {
+      if (!confirm('This will generate a CSV donation manifest and archive all 90-day+ items from the active list. Continue?')) return;
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/admin/donation-manifest', {
+          method: 'POST',
+          headers: { 'x-user-id': sessionStorage.getItem('userId') }
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const disposition = res.headers.get('Content-Disposition');
+          const match = disposition && disposition.match(/filename=(.+)/);
+          a.download = match ? match[1] : 'donation_manifest.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+          alert('Donation manifest downloaded! Archived items have been removed from the active list.');
+          loadAdminData();
+        } else {
+          alert('Failed to generate manifest.');
+        }
+      } catch (err) { console.error(err); alert('Server error generating manifest.'); }
+    }
+
+    // =============================================
+    // HANDOVER QUEUE
+    // =============================================
+    async function loadHandoverQueue() {
+      try {
+        const uid = sessionStorage.getItem('userId');
+        const res = await fetch('http://127.0.0.1:8000/api/admin/handover-queue', { headers: { 'x-user-id': uid } });
+        if (res.ok) {
+          const claims = await res.json();
+          renderHandoverQueue(claims);
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function renderHandoverQueue(claims) {
+      const tbody = document.getElementById('handoverTableBody');
+      const badge = document.getElementById('handoverBadge');
+
+      if (badge) {
+        if (claims.length > 0) { badge.textContent = claims.length; badge.style.display = ''; }
+        else { badge.style.display = 'none'; }
+      }
+
+      if (!claims.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No pending handovers.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      claims.forEach(c => {
+        tbody.innerHTML += `<tr>
+          <td style="font-weight:600;"><i class="fa-solid fa-box" style="margin-right:6px;"></i>${c.item_name}</td>
+          <td><strong style="color:var(--accent-emerald);">${c.item_shelf_no || 'N/A'}</strong></td>
+          <td>${c.claimant_name}<br><span style="font-size:11px;color:var(--text-muted);">${c.claimant_email}</span></td>
+          <td>${c.created_at ? c.created_at.substring(0,10) : '—'}</td>
+          <td class="action-btns">
+            <button class="tbl-btn approve" onclick="markHandedOver(${c.id})"><i class="fa-solid fa-hand-holding-heart"></i> Mark Handed Over</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    async function markHandedOver(claimId) {
+      if (!confirm('Confirm: Has this item been physically handed over to the claimant?')) return;
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/admin/handover/' + claimId, {
+          method: 'POST',
+          headers: { 'x-user-id': sessionStorage.getItem('userId') }
+        });
+        if (res.ok) {
+          alert('Item marked as handed over successfully!');
+          loadAdminData();
+        } else {
+          alert('Failed to record handover.');
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function showSection(id){
+      document.querySelectorAll('.section-page').forEach(s=>s.style.display='none');
+      document.getElementById('section-'+id).style.display='block';
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      const map={overview:0,pending:1,'all-items':2,incoming:3,users:4,reports:5};
+      const items=document.querySelectorAll('.nav-item');
+      if(map[id]!==undefined&&items[map[id]]) items[map[id]].classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+    }
+    function handleAction(btn,action){
+      // Legacy wrapper just in case, logic moved to handleItemAction
+    }
+    document.querySelectorAll('.filter-chip').forEach(c=>{c.addEventListener('click',function(){this.closest('.filter-bar').querySelectorAll('.filter-chip').forEach(x=>x.classList.remove('active'));this.classList.add('active');});});
+
+    function openClaimReview(encodedClaim) {
+      const claim = JSON.parse(decodeURIComponent(encodedClaim));
+      window._reviewClaimId = claim.id;
+      document.getElementById('acItem').textContent = claim.item_name;
+      document.getElementById('acShelf').textContent = claim.item_shelf_no || 'Not Assigned';
+      document.getElementById('acEmail').textContent = claim.claimant_email;
+      document.getElementById('acName').textContent = claim.claimant_name;
+      document.getElementById('acDesc').textContent = claim.description || '';
+      
+      const imgContainer = document.getElementById('acImgContainer');
+      const imgUrl = claim.proof_url;
+      if (imgUrl) {
+        imgContainer.innerHTML = `<img src="http://127.0.0.1:8000${imgUrl}" class="modal-img" alt="Proof Image" style="height:200px; object-fit:cover;">`;
+      } else {
+        imgContainer.innerHTML = `<div style="padding:16px; background:var(--bg-glass); border-radius:var(--radius-sm); color:var(--text-muted);"><i class="fa-solid fa-file-excel"></i> No files uploaded.</div>`;
+      }
+      
+      document.getElementById('adminClaimModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAdminClaimModal(e) {
+      if (e && e.target !== document.getElementById('adminClaimModal') && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('adminClaimModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  </script>
+</body>
+</html>
