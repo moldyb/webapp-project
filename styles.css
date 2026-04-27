@@ -129,6 +129,7 @@ body {
   width: 260px; background: var(--bg-card); backdrop-filter: blur(20px); border-right: 1px solid var(--border-glass);
   padding: 24px 16px; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
   transition: var(--transition);
+  overflow-y: auto;
 }
 .sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; border-bottom: 1px solid var(--border-glass); margin-bottom: 24px; }
 .sidebar-logo .logo-sm { width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -194,7 +195,7 @@ body {
   background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-glass);
   border-radius: var(--radius); padding: 24px; transition: var(--transition); position: relative; overflow: hidden;
 }
-.stat-card:hover { transform: translateY(-4px); border-color: rgba(0,0,0,0.12); }
+.stat-card:not(.no-hover):hover { transform: translateY(-4px); border-color: rgba(0,0,0,0.12); }
 .stat-card .stat-icon {
   width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
   font-size: 22px; margin-bottom: 16px;
